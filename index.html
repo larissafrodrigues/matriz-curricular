@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Matriz Curricular - Ciência de Dados e Inteligência Artificial · UFV-CRP</title>
+<title>Fluxograma — Ciência de Dados e Inteligência Artificial · UFV-CRP</title>
 <style>
 :root{--ink:#17212b;--mut:#5c6b7a;--bg:#f4f6f8;--card:#fff;--line:#dde3e9;
   --cw:132px;--ch:68px;--gx:46px;--gy:32px}
@@ -32,11 +32,20 @@ header p{margin:2px 0 0;color:var(--mut);font-size:12.5px}
 .scroll{overflow-x:auto;padding:8px 24px 20px}
 .sizer{position:relative;margin:0 auto}
 .board{position:absolute;left:0;top:0;transform-origin:0 0}
-.colhead{position:absolute;top:0;width:var(--cw);text-align:center;font-weight:800;font-size:14px}
+.colhead{position:absolute;top:0;text-align:center;font-weight:800;font-size:14px;transition:left .25s}
+.ct{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.hbtn{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--mut);cursor:pointer;font:700 13px/1 inherit;padding:0;display:inline-grid;place-items:center}
+.hbtn:hover{background:#e6ebf0;color:var(--ink)}
+.strip{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:2px;background:repeating-linear-gradient(135deg,#e9edf1 0 6px,#f1f4f7 6px 12px);border-radius:8px;z-index:0}
+.strip span{writing-mode:vertical-rl;font-weight:800;font-size:12px;color:var(--mut)}
+.note{background:#fff7e0;border:1px solid #ecd58a;border-radius:8px;padding:5px 9px;font-size:12px;margin-bottom:10px}
 .colhead small{display:block;font-weight:500;font-size:10.5px;color:var(--mut)}
-.card{position:absolute;width:var(--cw);height:var(--ch);border:2px solid transparent;border-radius:10px;background:var(--bgc);color:var(--fg);
+.card{position:absolute;border:2px solid transparent;border-radius:10px;background:var(--bgc);color:var(--fg);
   font:inherit;cursor:pointer;padding:2px 5px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;text-align:center;
   transition:opacity .22s,transform .15s,box-shadow .15s,filter .22s;z-index:2}
+.card.opt{border-radius:8px;padding:1px 4px}
+.card.opt b{font-size:11px;line-height:1.1}
+.card.opt span{font-size:8.2px;line-height:1.08;-webkit-line-clamp:2}
 .card b{font-size:13px;line-height:1.15;letter-spacing:.02em}
 .card span{font-size:9.2px;line-height:1.12;color:#263340;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .card:hover{transform:translateY(-2px);box-shadow:0 6px 14px #0002}
@@ -98,9 +107,11 @@ header .side.cdia{width:170px;height:118px}
     <button id="mProg" aria-pressed="false">Meu progresso</button>
   </div>
   <input type="search" id="q" placeholder="Buscar código ou nome…" aria-label="Buscar disciplina">
-  <label class="chk"><input type="checkbox" id="chain" checked> Cadeia completa</label>
+  <label class="chk"><input type="checkbox" id="chain" checked> Cadeia completa (inclui pré-requisitos)</label>
   <label class="chk"><input type="checkbox" id="slot" checked> Mostrar choque de horário</label>
+  <label class="chk"><input type="checkbox" id="opt"> Mostrar optativas</label>
   <label class="chk"><input type="checkbox" id="fit" checked> Ajustar à tela</label>
+  <button class="btn" id="showall" hidden>Mostrar todos os semestres</button>
   <button class="btn" id="clear">Limpar seleção</button>
 </div>
 <div class="legend" id="legend"></div>
@@ -120,10 +131,10 @@ header .side.cdia{width:170px;height:118px}
   <span><svg width="70" height="12"><path d="M0 6H64" stroke="#000" stroke-width="2.4" stroke-dasharray="7 5"/><path d="M57 1l8 5-8 5" fill="none" stroke="#000" stroke-width="2.4"/></svg>Disciplinas dependentes</span>
 </div>
 <footer>
-  Clique numa disciplina para ver as setas; clique de novo, no fundo ou tecle Esc para limpar.<br>
+  Use − ao lado de cada semestre para ocultá-lo (e + para voltar). Clique numa disciplina para ver as setas; clique de novo, no fundo ou tecle Esc para limpar.<br>
   Pré-requisitos e cargas horárias: <a href="https://www.catalogo.ufv.br/matriz.php?campus=crp&complemento=*&curso=CDP&ano=2026">matriz curricular 2026</a>.
   CDP 121, CDP 132 e CDP 233: códigos e nomes informados pelo curso.<br>
-  Carga obrigatória 2700 h · optativas 360 h · créditos livres 120 h · total 3060 h.<br>
+  Cores das optativas: classificação nossa por área. Carga obrigatória 2700 h · optativas 360 h · créditos livres 120 h · total 3060 h.<br>
   Horários 2027/1: <a href="https://www.dti.ufv.br/horario_crp/hor.asp?ano=2027&semestre=1">sistema de horários UFV-CRP</a>, consultado em 08/12/2026 (podem mudar).<br>
   Material de apoio; para matrícula, confira o catálogo e o sistema da UFV.
 </footer>
@@ -160,11 +171,55 @@ const REQTXT={ADE195:"MAP 191 ou MAP 100",CDP112:"CDP 111",CDP132:"CDP 121",MAP1
  CDP224:"CDP 111",CDP244:"MAP 195 e MAP 112",ESP224:"ESP 213 e ESP 223",SIN220:"CDP 121",AGR194:"ESP 105 ou ESP 201 ou ESP 224",ESP315:"ESP 213",
  SIN323:"(MAP 191 ou MAP 195) e CDP 233",SIN392:"(MAP 191 ou MAP 195) e CDP 132",CDP326:"SIN 323",CDP336:"CDP 325",ESP316:"ESP 213",ESP327:"ESP 315",
  ESP417:"ESP 315",SIN430:"CDP 233",SIN460:"CDP 132 e (ESP 105 ou ESP 224)",CDP418:"CDP 233 e (MAP 298 ou MAP 112)",CDP498:"2135 h de disciplinas obrigatórias",CDP429:"CDP 336",CDP499:"CDP 498"};
-// Optativas que citam a disciplina como pré-requisito
-const OPT={ADE104:["ADE322"],CDP121:["SIN221"],CDP132:["SIN251","SIN393"],MAP195:["MAP205","SIN393"],MAP112:["CDP408"],SIN132:["SIN213"],
- CDP233:["CDP200","CDP300","SIN213"],ESP213:["CDP301","CDP302","MEP202","MEP204","MEP206"],ESP224:["ESP403"],SIN220:["CDP401","SIN320"],
- ESP315:["CDP303","ESP308","ESP407","ESP408"],SIN323:["ENP380","ENP444"],ESP327:["CDP401"],CDP418:["CDP304","CDP405"]};
-const OPTN={ADE322:"Administração Mercadológica para Administradores I",SIN221:"Engenharia de Software I",SIN251:"Organização de Computadores",SIN393:"Introdução à Visão Computacional",MAP205:"Cálculo II",CDP408:"Análise de Redes Complexas",SIN213:"Projeto de Algoritmos",CDP200:"Big Data I",CDP300:"Processamento de Linguagem Natural",CDP301:"Ciência de Dados para Negócios",CDP302:"Ciência de Dados para Saúde",MEP202:"Análise de Dados Médicos",MEP204:"Modelos de Sobrevivência",MEP206:"IA no Diagnóstico por Imagem",ESP403:"Amostragem",CDP401:"Análise de Dados em Tempo Real",SIN320:"Laboratório de Banco de Dados",CDP303:"Ciência de Dados para o Agronegócio",ESP308:"Análise de Dados Geoespaciais",ESP407:"Método de Monte Carlo via Cadeia de Markov",ESP408:"Análise de Séries Temporais",ENP380:"Redes Neurais para Engenharia de Produção",ENP444:"Modelos Supervisionados de IA",CDP304:"Ciência de Dados Aplicada",CDP405:"Computação em Nuvem para Ciência de Dados"};
+// Optativas do catálogo 2026: [código, nome, área, horas, créditos, exigências (E de OUs), texto do catálogo]
+const OPTS=[
+["ADE322","Administração Mercadológica para Administradores I","h",60,"4(4-0)",[["ADE104"]],"ADE 104"],
+["ADE323","Administração Mercadológica para Administradores II","h",60,"4(4-0)",[["ADE322"]],"ADE 322"],
+["ADE340","Administração Estratégica","h",60,"4(4-0)",[["ADE323"]],"ADE 323"],
+["ADE344","Tópicos Avançados em Marketing","h",60,"4(4-0)",[["ADE323"]],"ADE 323"],
+["ADE399","Administração Pública","h",60,"4(4-0)",[],""],
+["CDP200","Big Data I","c",60,"4(4-0)",[["CDP233"]],"CDP 233"],
+["CDP201","Big Data II","c",60,"4(4-0)",[["CDP200"]],"CDP 200"],
+["CDP300","Processamento de Linguagem Natural","c",60,"0(4-0)",[["CDP233"]],"CDP 233"],
+["CDP301","Ciência de Dados para Negócios","f",60,"4(2-2)",[["ESP213"]],"ESP 213"],
+["CDP302","Ciência de Dados para Saúde","f",60,"4(2-2)",[["ESP213"]],"ESP 213"],
+["CDP303","Ciência de Dados para o Agronegócio","f",60,"0(2-2)",[["ESP315"]],"ESP 315"],
+["CDP304","Ciência de Dados Aplicada","f",60,"4(2-2)",[["CDP418"],["CDP200"]],"CDP 418 e CDP 200"],
+["CDP308","Filosofia da Linguagem para Ciência de Dados e IA","h",60,"4(4-0)",[],""],
+["CDP309","Epistemologia e Filosofia da Ciência para Dados e IA","h",60,"4(2-2)",[],""],
+["CDP400","Seminários em Ciência de Dados e Inteligência Artificial","p",60,"4(2-2)",[],"1525 h de disciplinas obrigatórias"],
+["CDP401","Análise de Dados em Tempo Real","c",60,"4(3-1)",[["SIN220"],["ESP327"]],"SIN 220 e ESP 327"],
+["CDP405","Computação em Nuvem para Ciência de Dados","c",60,"4(4-0)",[["CDP418"]],"CDP 418"],
+["CDP408","Análise de Redes Complexas","c",60,"4(4-0)",[["MAP112"]],"MAP 298 ou MAP 112"],
+["CDP411","Atividades Complementares I","p",60,"0(0-4)",[],"1800 h de disciplinas obrigatórias"],
+["CDP412","Atividades Complementares II","p",60,"0(0-4)",[],"1800 h de disciplinas obrigatórias"],
+["CDP413","Atividades Complementares III","p",60,"0(0-4)",[],"1800 h de disciplinas obrigatórias"],
+["CDP414","Atividades Complementares IV","p",60,"0(0-4)",[],"1800 h de disciplinas obrigatórias"],
+["CRP297","Sociologia Geral","h",60,"4(4-0)",[],""],
+["ENP380","Introdução às Redes Neurais Artificiais para Engenharia de Produção","c",60,"4(2-2)",[["SIN323"]],"ENP 379* ou SIN 323 (* pré ou co-requisito)"],
+["ENP444","Modelos Supervisionados de Inteligência Artificial Aplicados à Engenharia de Produção","c",60,"4(4-0)",[["SIN323"]],"SIN 480 ou SIN 323"],
+["ESP308","Análise de Dados Geoespaciais","e",60,"0(2-2)",[["ESP315"]],"ESP 315"],
+["ESP403","Amostragem","e",60,"4(4-0)",[["ESP224"]],"ESP 224"],
+["ESP407","Método de Monte Carlo via Cadeia de Markov (MCMC)","e",60,"4(2-2)",[["ESP315"]],"ESP 315"],
+["ESP408","Análise de Séries Temporais","e",60,"0(2-2)",[["ESP315"]],"ESP 315"],
+["MAP205","Cálculo II","m",60,"4(4-0)",[["MAP195"]],"MAP 191 ou MAP 195 ou MAP 199"],
+["MEP200","Bioestatística Médica","e",60,"0(2-2)",[],""],
+["MEP202","Análise de Dados Médicos: Modelos Desbalanceados e Dados Incompletos","e",60,"4(2-2)",[["ESP213"]],"ESP 213"],
+["MEP203","Epidemiologia Computacional e Vigilância em Saúde","f",60,"4(2-2)",[],""],
+["MEP204","Modelos de Sobrevivência e Análise de Tempo de Vida","e",60,"4(2-2)",[["ESP213"]],"ESP 213"],
+["MEP205","Análise de Cluster e Surto Epidemiológico","f",60,"4(2-2)",[],""],
+["MEP206","Inteligência Artificial no Diagnóstico por Imagem","c",60,"4(2-2)",[["ESP213"]],"ESP 213"],
+["MEP207","Epidemiologia Computacional e Modelagem de Doenças","f",60,"4(2-2)",[],""],
+["SIN100","Tratamento e Análise de Dados/Informações","c",60,"4(4-0)",[],""],
+["SIN213","Projeto de Algoritmos","c",60,"4(4-0)",[["CDP233"],["SIN132"]],"CDP 233 e SIN 132"],
+["SIN221","Engenharia de Software I","c",60,"4(4-0)",[["CDP121"]],"CDP 121"],
+["SIN251","Organização de Computadores","c",60,"4(4-0)",[["CDP132"]],"CDP 132"],
+["SIN252","Arquitetura de Computadores","c",60,"4(4-0)",[["SIN251"]],"SIN 251"],
+["SIN320","Laboratório de Banco de Dados","c",60,"4(2-2)",[["SIN220"]],"SIN 220"],
+["SIN393","Introdução à Visão Computacional","c",60,"4(4-0)",[["MAP195"],["CDP132"]],"(MAP 191 ou MAP 195) e CDP 132"],
+["SIN421","Interação Humano-Computador","c",60,"4(4-0)",[["SIN221"]],"SIN 221* (pré ou co-requisito)"],
+["SIN451","Segurança da Informação","c",60,"4(4-0)",[],""]
+];
 // Oferta 2027/1: [turma, "dia=horário;...", salas, cursos com vaga]. Dia 2 = segunda.
 const OFFER={
  ADE104:[["T5","2=19:00-20:40;4=21:00-22:40","PVA219","CDP"],["T1","2=16:00-18:00;5=14:00-16:00","PVA210/PVA218","EPP"],["T2","2=21:00-22:40;5=19:00-20:40","PVA108","CTP"],["T3","2=14:00-16:00;4=16:00-18:00","PVA101","ADP"],["T4","2=19:00-20:40;4=21:00-22:40","PVA109","ARP"]],
@@ -192,90 +247,105 @@ const shared=(a,b)=>cdiaSlots(a).filter(x=>cdiaSlots(b).some(y=>overlap(x,y))).s
 const clashNext=c=>Object.keys(C).filter(k=>C[k].col===C[c].col+2&&shared(c,k).length);
 const clashAll=c=>Object.keys(C).filter(k=>Math.abs(C[k].col-C[c].col)===2&&shared(c,k).length);
 
-const C={},CW=132,CH=68,GX=46,GY=32,TOP=48,PAD=14;
-PERIODS.forEach((p,col)=>p.forEach((d,row)=>{C[d[0]]={code:d[0],name:d[1],area:d[2],h:d[3],cr:d[4],col,row,x:PAD+col*(CW+GX),y:TOP+row*(CH+GY)}}));
-const deps=c=>Object.keys(REQ).filter(k=>REQ[k].some(g=>g.includes(c)));
+const CW=132,CH=68,GX=46,GY=32,TOP=64,PAD=14,SW=30,OW=124,OH=42,BOT=44,S=7,BODY=5*CH+4*GY,OP=(BODY-OH)/7,PER=8;
+const HREQ={CDP498:2135,CDP400:1525,CDP411:1800,CDP412:1800,CDP413:1800,CDP414:1800};
+const C={};
+PERIODS.forEach((p,col)=>p.forEach((d,row)=>{C[d[0]]={code:d[0],name:d[1],area:d[2],h:d[3],cr:d[4],col,row,opt:false}}));
+// Optativas: colunas de até 8; as que dependem de outra optativa vêm depois das que não dependem
+OPTS.forEach(o=>{if(o[5].length)REQ[o[0]]=o[5];if(o[6])REQTXT[o[0]]=o[6]});
+const optSet=new Set(OPTS.map(o=>o[0])),depth={};
+const dOf=c=>depth[c]!==undefined?depth[c]:(depth[c]=1+Math.max(-1,...(REQ[c]||[]).flat().filter(x=>optSet.has(x)).map(dOf)));
+OPTS.map((o,i)=>[o,i]).sort((a,b)=>dOf(a[0][0])-dOf(b[0][0])||a[1]-b[1]).forEach(([o],k)=>{
+  C[o[0]]={code:o[0],name:o[1],area:o[2],h:o[3],cr:o[4],col:100+Math.floor(k/PER),oc:Math.floor(k/PER),row:k%PER,opt:true}});
+const NOC=Math.ceil(OPTS.length/PER);
+let sel=null,mode="view",area=null,scale=1,done=new Set(),showOpt=false;const hiddenSem=new Set();
+const $=id=>document.getElementById(id),board=$("board"),svg=$("svg");
+const enabled=c=>!C[c].opt||showOpt;
+const deps=c=>Object.keys(REQ).filter(k=>C[k]&&enabled(k)&&REQ[k].some(g=>g.includes(c)));
+const depsAll=c=>Object.keys(REQ).filter(k=>C[k]&&REQ[k].some(g=>g.includes(c)));
 const prereqs=c=>(REQ[c]||[]).flat();
 const fmt=c=>c.slice(0,3)+" "+c.slice(3);
-
-const $=id=>document.getElementById(id), board=$("board"), svg=$("svg");
-const W=PAD*2+9*CW+8*GX, H=TOP+5*(CH+GY)+10;
-board.style.width=W+"px";board.style.height=H+"px";svg.setAttribute("width",W);svg.setAttribute("height",H);
 const paint=(el,a)=>{el.style.setProperty("--bgc",AREAS[a].bg);el.style.setProperty("--fg",AREAS[a].fg)};
+const ord=i=>i+1+"º";
 
-PERIODS.forEach((p,i)=>{const d=document.createElement("div");d.className="colhead";d.style.left=PAD+i*(CW+GX)+"px";
-  d.innerHTML=`${i+1}º S<small>${p.reduce((s,x)=>s+x[3],0)} h</small>`;board.appendChild(d)});
-Object.values(C).forEach(d=>{const b=document.createElement("button");b.className="card";b.id=d.code;b.style.left=d.x+"px";b.style.top=d.y+"px";paint(b,d.area);
+// ---------- elementos ----------
+const heads=[],strips=[],oheads=[];
+PERIODS.forEach((p,i)=>{
+  const h=document.createElement("div");h.className="colhead";
+  h.innerHTML=`<div class="ct"><span>${ord(i)} S</span><button class="hbtn" title="Ocultar o ${ord(i)} semestre" aria-label="Ocultar o ${ord(i)} semestre">−</button></div><small>${p.reduce((s,x)=>s+x[3],0)} h</small>`;
+  h.querySelector("button").onclick=e=>{e.stopPropagation();toggleSem(i)};board.appendChild(h);heads.push(h);
+  const s=document.createElement("div");s.className="strip";
+  s.innerHTML=`<button class="hbtn" title="Mostrar o ${ord(i)} semestre" aria-label="Mostrar o ${ord(i)} semestre">+</button><span>${ord(i)} S</span>`;
+  s.querySelector("button").onclick=e=>{e.stopPropagation();toggleSem(i)};board.appendChild(s);strips.push(s)});
+for(let k=0;k<NOC;k++){const n=Object.values(C).filter(d=>d.opt&&d.oc===k).length;
+  const h=document.createElement("div");h.className="colhead";h.innerHTML=`<div class="ct"><span>Optativas ${k+1}/${NOC}</span></div><small>${n} disciplinas</small>`;board.appendChild(h);oheads.push(h)}
+Object.values(C).forEach(d=>{const b=document.createElement("button");b.className="card"+(d.opt?" opt":"");b.id=d.code;paint(b,d.area);
   b.innerHTML=`<b>${fmt(d.code)}</b><span>${d.name}</span>`;b.title=`${fmt(d.code)} — ${d.name}`;
   b.onclick=e=>{e.stopPropagation();mode==="prog"?toggleDone(d.code):select(sel===d.code?null:d.code)};board.appendChild(b);d.el=b});
-
-let sel=null,mode="view",area=null,scale=1,done=new Set();
 try{done=new Set(JSON.parse(localStorage.getItem("cdia-done")||"[]").map(c=>({["SIN"+"111"]:"CDP121",["SIN"+"215"]:"CDP132",["SIN"+"216"]:"CDP233"})[c]||c).filter(c=>C[c]))}catch(e){}
-
 Object.entries(AREAS).forEach(([k,a])=>{const b=document.createElement("button");b.textContent=a.n;paint(b,k);b.setAttribute("aria-pressed","false");
   b.onclick=()=>{area=area===k?null:k;sel=null;$("q").value="";[...$("legend").children].forEach(x=>x.setAttribute("aria-pressed",x===b&&area===k));render()};$("legend").appendChild(b)});
 
-// Traçado sem sobreposição: cada seta tem porta própria no cartão, trilho vertical próprio
-// no corredor entre colunas e faixa horizontal própria no corredor entre linhas.
-function layout(edges){
+// ---------- posição das colunas e cartões (refeita ao ocultar/exibir semestres ou optativas) ----------
+let W=0,H=0;
+function place(){
+  let x=PAD;
+  PERIODS.forEach((p,i)=>{const hid=hiddenSem.has(i),w=hid?SW:CW;
+    heads[i].hidden=hid;heads[i].style.left=x+"px";heads[i].style.width=w+"px";
+    strips[i].hidden=!hid;strips[i].style.left=x+"px";strips[i].style.width=w+"px";strips[i].style.height=TOP+BODY+"px";
+    p.forEach(r=>{const d=C[r[0]];Object.assign(d,{x,y:TOP+d.row*(CH+GY),w:CW,ht:CH,vis:!hid})});
+    x+=w+GX});
+  if(showOpt)x+=24;
+  for(let k=0;k<NOC;k++){oheads[k].hidden=!showOpt;oheads[k].style.left=x+"px";oheads[k].style.width=OW+"px";
+    Object.values(C).filter(d=>d.opt&&d.oc===k).forEach(d=>Object.assign(d,{x,y:TOP+d.row*OP,w:OW,ht:OH,vis:showOpt}));
+    if(showOpt)x+=OW+GX}
+  W=x-GX+PAD;H=TOP+BODY+BOT;
+  board.style.width=W+"px";board.style.height=H+"px";svg.setAttribute("width",W);svg.setAttribute("height",H);
+  Object.values(C).forEach(d=>{const e=d.el;e.style.display=d.vis?"":"none";e.style.left=d.x+"px";e.style.top=d.y+"px";e.style.width=d.w+"px";e.style.height=d.ht+"px"});
+  $("showall").hidden=!hiddenSem.size;
+}
+
+// ---------- roteamento das setas ----------
+// Busca A* numa malha de 7 px: contorna cartões, minimiza curvas e evita sobrepor linhas já traçadas.
+// Cada seta sai pela direita de um cartão (porta própria) e chega pela esquerda do outro.
+function routeAll(edges){
+  const NI=Math.ceil(W/S)+2,NJ=Math.ceil(H/S)+2,N=NI*NJ,M=5;
+  const blocked=new Uint8Array(N),occH=new Uint8Array(N),occV=new Uint8Array(N);
+  for(let j=0;j*S<46;j++)for(let i=0;i<NI;i++)blocked[j*NI+i]=1;           // faixa dos títulos
+  const vis=Object.values(C).filter(d=>d.vis);
+  vis.forEach(d=>{for(let j=Math.ceil((d.y-M)/S);j<=Math.floor((d.y+d.ht+M)/S);j++)for(let i=Math.ceil((d.x-M)/S);i<=Math.floor((d.x+d.w+M)/S);i++)if(i>=0&&j>=0&&i<NI&&j<NJ)blocked[j*NI+i]=1});
   const L=edges.map(([u,v,dashed])=>({u,v,dashed,a:C[u],b:C[v]}));
-  const rowY=r=>TOP+r*(CH+GY), gapY=g=>rowY(g)-GY/2;           // corredor g fica acima da linha g
-  const group=(list,key)=>list.reduce((m,i)=>((m[key(i)]=m[key(i)]||[]).push(i),m),{});
-  const spread=(n,max,room)=>{const s=n>1?Math.min(max,room/(n-1)):0;return k=>(k-(n-1)/2)*s};
-  // intervalos que se tocam recebem trilhos diferentes
-  const colour=(items,lo,hi,margin)=>{const ends=[];[...items].sort((p,q)=>lo(p)-lo(q)||hi(p)-hi(q)).forEach(i=>{
-    let k=ends.findIndex(e=>e+margin<lo(i));if(k<0)k=ends.length;ends[k]=hi(i);i.k=k});return ends.length};
-
-  // 1) escolhe o corredor horizontal das setas que pulam colunas (o menos ocupado)
-  const load={};
-  L.filter(e=>e.b.col-e.a.col>1).sort((p,q)=>(q.b.col-q.a.col)-(p.b.col-p.a.col)).forEach(e=>{
-    const lo=Math.min(e.a.row,e.b.row),hi=Math.max(e.a.row,e.b.row),cand=[];
-    for(let g=Math.max(1,lo);g<=Math.min(5,hi+1);g++)cand.push(g);
-    const cost=g=>{let n=0;for(let c=e.a.col;c<e.b.col;c++)n+=load[g+":"+c]||0;
-      return n*3+Math.abs(gapY(g)-rowY(e.a.row)-CH/2)/400+Math.abs(gapY(g)-rowY(e.b.row)-CH/2)/200};
-    e.gap=cand.sort((x,y)=>cost(x)-cost(y))[0];
-    for(let c=e.a.col;c<e.b.col;c++)load[e.gap+":"+c]=(load[e.gap+":"+c]||0)+1;
-  });
-  const lanes=[];
-  Object.values(group(L.filter(e=>e.gap),e=>e.gap)).forEach(list=>{
-    const items=list.map(e=>({e,lo:e.a.col,hi:e.b.col-1}));
-    const off=spread(colour(items,i=>i.lo,i=>i.hi,0),7,GY-8);
-    items.forEach(i=>i.e.laneY=gapY(i.e.gap)+off(i.k));
-  });
-
-  // 2) portas: saídas e chegadas que dividem o mesmo corredor e linha nunca têm a mesma altura
-  const stubs=[];
-  L.forEach(e=>{
-    const mid=r=>rowY(r)+CH/2;
-    if(e.b.col-e.a.col===1&&e.a.row===e.b.row) stubs.push({e,key:e.a.col+":"+e.a.row,want:mid(e.a.row),ends:["y1","y2"]});
-    else{
-      stubs.push({e,key:e.a.col+":"+e.a.row,want:e.laneY||mid(e.b.row),ends:["y1"]});
-      stubs.push({e,key:(e.b.col-1)+":"+e.b.row,want:e.laneY||mid(e.a.row),ends:["y2"]});
-    }
-  });
-  Object.values(group(stubs,s=>s.key)).forEach(list=>{
-    list.sort((p,q)=>p.want-q.want||p.e.b.col-q.e.b.col);
-    const off=spread(list.length,12,CH-18);
-    list.forEach((s,k)=>s.ends.forEach(n=>s.e[n]=rowY(+s.key.split(":")[1])+CH/2+off(k)));
-  });
-
-  // 3) trilhos verticais
-  const vert=[];
-  L.forEach(e=>{
-    if(e.laneY){vert.push({e,g:e.a.col,n:"x1",p:e.y1,q:e.laneY},{e,g:e.b.col-1,n:"x2",p:e.laneY,q:e.y2})}
-    else if(Math.abs(e.y1-e.y2)>.5)vert.push({e,g:e.a.col,n:"x1",p:e.y1,q:e.y2});
-  });
-  Object.values(group(vert,v=>v.g)).forEach(list=>{
-    const off=spread(colour(list,v=>Math.min(v.p,v.q),v=>Math.max(v.p,v.q),8),8,GX-18);
-    list.forEach(v=>v.e[v.n]=PAD+v.g*(CW+GX)+CW+GX/2-2+off(v.k));
-  });
-
-  return L.map(e=>{
-    const s=e.a.x+CW,t=e.b.x-3;
-    e.pts=e.laneY?[[s,e.y1],[e.x1,e.y1],[e.x1,e.laneY],[e.x2,e.laneY],[e.x2,e.y2],[t,e.y2]]
-      :e.x1!==undefined?[[s,e.y1],[e.x1,e.y1],[e.x1,e.y2],[t,e.y2]]:[[s,e.y1],[t,e.y2]];
-    return e;
-  });
+  // portas: ordenadas pela altura do outro extremo para reduzir cruzamentos
+  const ports=(key,other)=>{const g={};L.forEach(e=>(g[e[key==="a"?"u":"v"]]=g[e[key==="a"?"u":"v"]]||[]).push(e));
+    Object.values(g).forEach(list=>{list.sort((p,q)=>(p[other].y+p[other].ht/2)-(q[other].y+q[other].ht/2)||p[other].x-q[other].x);
+      const d=list[0][key],j0=Math.ceil((d.y+6)/S),j1=Math.floor((d.y+d.ht-6)/S),R=j1-j0+1,n=list.length;
+      list.forEach((e,k)=>{e[key+"J"]=j0+(n>1?Math.round(k*(R-1)/(n-1)):Math.floor((R-1)/2))*1+(n>R?0:0)})})};
+  ports("a","b");ports("b","a");
+  const heap=[],push=(f,s)=>{heap.push([f,s]);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
+  const pop=()=>{const t=heap[0],l=heap.pop();if(heap.length){heap[0]=l;let i=0;for(;;){let a=2*i+1,b=a+1,m=i;if(a<heap.length&&heap[a][0]<heap[m][0])m=a;if(b<heap.length&&heap[b][0]<heap[m][0])m=b;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return t};
+  const DX=[1,-1,0,0],DY=[0,0,1,-1],OPP=[1,0,3,2],g=new Float32Array(N*4),par=new Int32Array(N*4);
+  function search(si,sj,ei,ej){
+    g.fill(Infinity);heap.length=0;const s0=(sj*NI+si)*4;g[s0]=0;par[s0]=-1;push(Math.abs(ei-si)+Math.abs(ej-sj),s0);
+    while(heap.length){const[,s]=pop(),d=s&3,c=s>>2,i=c%NI,j=(c/NI)|0;
+      if(i===ei&&j===ej&&d===0){const out=[];for(let k=s;k>=0;k=par[k]){const cc=k>>2;out.push([cc%NI,(cc/NI)|0])}return out.reverse()}
+      const gs=g[s];
+      for(let nd=0;nd<4;nd++){if(nd===OPP[d])continue;const ni=i+DX[nd],nj=j+DY[nd];if(ni<0||nj<0||ni>=NI||nj>=NJ)continue;
+        const nc=nj*NI+ni;if(blocked[nc])continue;
+        let cost=1+(nd!==d?5:0);
+        if(nd<2)cost+=occH[nc]*400+(occH[nc-NI]+occH[nc+NI])*2+occV[nc]*4;else cost+=occV[nc]*400+(occV[nc-1]+occV[nc+1])*2+occH[nc]*4;
+        const ns=nc*4+nd,ng=gs+cost;if(ng<g[ns]){g[ns]=ng;par[ns]=s;push(ng+Math.abs(ei-ni)+Math.abs(ej-nj),ns)}}}
+    return null}
+  const order=[...L].sort((p,q)=>(Math.abs(p.b.x-p.a.x)+Math.abs(p.b.y-p.a.y))-(Math.abs(q.b.x-q.a.x)+Math.abs(q.b.y-q.a.y)));
+  order.forEach(e=>{
+    const x1=e.a.x+e.a.w,x0=e.b.x,si=Math.floor((x1+M)/S)+1,ei=Math.ceil((x0-12)/S)-2,sj=e.aJ,ej=e.bJ;
+    const path=search(si,sj,ei,ej);let pts;
+    if(path){const raw=[[x1,sj*S],...path.map(([i,j])=>[i*S,j*S]),[x0-3,ej*S]];
+      pts=raw.filter((p,k)=>k===0||k===raw.length-1||!((raw[k-1][0]===p[0]&&p[0]===raw[k+1][0])||(raw[k-1][1]===p[1]&&p[1]===raw[k+1][1])));
+      for(let k=1;k<path.length;k++){const[a,b]=[path[k-1],path[k]];(a[1]===b[1]?occH:occV)[a[1]*NI+a[0]]=1;(a[1]===b[1]?occH:occV)[b[1]*NI+b[0]]=1}
+      for(let i=Math.floor(x1/S);i<=si;i++)occH[sj*NI+i]=1;for(let i=ei;i<=Math.floor((x0-3)/S);i++)occH[ej*NI+i]=1}
+    else{const mx=(x1+x0)/2;pts=[[x1,sj*S],[mx,sj*S],[mx,ej*S],[x0-3,ej*S]]}
+    e.pts=pts});
+  return L;
 }
 function rounded(p,r=5){
   let d=`M${p[0]}`;
@@ -286,67 +356,87 @@ function rounded(p,r=5){
   return d+`L${p[p.length-1]}`;
 }
 function draw(edges){
-  svg.innerHTML=layout(edges).map(e=>{const col=AREAS[e.a.area].fg,d=rounded(e.pts),[x,y]=e.pts[e.pts.length-1];
+  svg.innerHTML=routeAll(edges).map(e=>{const col=AREAS[e.a.area].fg,d=rounded(e.pts),[x,y]=e.pts[e.pts.length-1];
     return `<path class="halo" d="${d}"/><path class="a ${e.dashed?"dash":""}" data-e="${e.u}>${e.v}" stroke="${col}" d="${d}"/><path class="a" stroke="${col}" d="M${x-6},${y-4}L${x+1},${y}L${x-6},${y+4}"/>`}).join("");
 }
+
+// ---------- cadeias ----------
 function closure(c){const seen=new Set(),edges=[],q=[c];
   while(q.length){const u=q.shift();deps(u).forEach(v=>{edges.push([u,v]);if(!seen.has(v)){seen.add(v);q.push(v)}})}
   return{nodes:seen,edges}}
+function ancestors(c){const seen=new Set(),edges=[],q=[c];
+  while(q.length){const v=q.shift();prereqs(v).forEach(u=>{edges.push([u,v]);if(!seen.has(u)){seen.add(u);q.push(u)}})}
+  return{nodes:seen,edges}}
+// pré-requisitos (a montante) e dependentes (a jusante); sem "completa", só os diretos
+function chain(c,full){
+  if(full){const a=ancestors(c),d=closure(c);return{pre:a.nodes,dep:d.nodes,edges:a.edges.concat(d.edges)}}
+  return{pre:new Set(prereqs(c)),dep:new Set(deps(c)),edges:prereqs(c).map(u=>[u,c]).concat(deps(c).map(v=>[c,v]))}}
 
-function select(c){sel=c;if(c){area=null;$("q").value="";[...$("legend").children].forEach(x=>x.setAttribute("aria-pressed","false"))}render()}
+function select(c){
+  if(c){if(!C[c].opt&&hiddenSem.has(C[c].col)){hiddenSem.delete(C[c].col);place();resize()}
+    area=null;$("q").value="";[...$("legend").children].forEach(x=>x.setAttribute("aria-pressed","false"))}
+  sel=c;render()}
+function toggleSem(i){hiddenSem.has(i)?hiddenSem.delete(i):hiddenSem.add(i);
+  if(sel&&!C[sel].opt&&C[sel].col===i&&hiddenSem.has(i))sel=null;
+  place();resize();render()}
 
 function popup(c){
-  const d=C[c],o=OPT[c],el=document.createElement("div");el.className="pop";
-  el.innerHTML="Não possui disciplinas dependentes."+(o?`<em>Entre as obrigatórias. É pré-requisito de optativa: ${o.map(fmt).join(", ")}.</em>`:"");
+  const d=C[c],o=showOpt?[]:depsAll(c).filter(k=>C[k].opt),el=document.createElement("div");el.className="pop";
+  el.innerHTML="Não possui disciplinas dependentes."+(o.length?`<em>Só é pré-requisito de optativa: ${o.map(fmt).join(", ")}.</em>`:"");
   board.appendChild(el);
-  el.style.left=Math.max(0,Math.min(W-200,d.x+CW/2-100))+"px";
-  let top=d.y+CH+12;
+  el.style.left=Math.max(0,Math.min(W-200,d.x+d.w/2-100))+"px";
+  let top=d.y+d.ht+12;
   if(top+el.offsetHeight>H){top=d.y-el.offsetHeight-12;el.classList.add("up")}
   el.style.top=top+"px";
 }
 
+// ---------- progresso ----------
 function missing(c){return (REQ[c]||[]).filter(g=>!g.some(x=>done.has(x)))}
-function hoursDone(){return [...done].reduce((s,c)=>s+C[c].h,0)}
-function available(c){return !done.has(c)&&!missing(c).length&&(c!=="CDP498"||hoursDone()>=2135)}
+const hoursOf=opt=>[...done].filter(c=>C[c].opt===opt).reduce((s,c)=>s+C[c].h,0);
+function available(c){return !done.has(c)&&!missing(c).length&&(!HREQ[c]||hoursOf(false)>=HREQ[c])}
 
 function render(){
   svg.innerHTML="";document.querySelectorAll(".pop").forEach(e=>e.remove());
   const q=$("q").value.trim().toLowerCase(),norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-  Object.values(C).forEach(d=>d.el.className="card");
+  const V=Object.values(C).filter(d=>d.vis);
+  Object.values(C).forEach(d=>d.el.className="card"+(d.opt?" opt":""));
   $("progress").hidden=mode!=="prog";$("panel").hidden=true;
   if(mode==="prog"){
-    Object.values(C).forEach(d=>d.el.classList.add(done.has(d.code)?"done":available(d.code)?"avail":"locked"));
-    const h=hoursDone(),n=Object.keys(C).filter(available).length;
-    $("ptext").innerHTML=`<b>${h} h de 2700 h obrigatórias</b> (${Math.round(h/27)}%) · concluídas: ${done.size} · ${n} com pré-requisitos atendidos (borda tracejada). Clique para marcar ou desmarcar.`;
-    $("pbar").style.width=h/27+"%";
+    V.forEach(d=>d.el.classList.add(done.has(d.code)?"done":available(d.code)?"avail":"locked"));
+    const h=hoursOf(false),ho=hoursOf(true),n=V.filter(d=>available(d.code)).length;
+    $("ptext").innerHTML=`<b>${h} h de 2700 h obrigatórias</b> (${Math.round(h/27)}%)${showOpt||ho?` · optativas: ${ho} h de 360 h`:""} · concluídas: ${done.size} · ${n} com pré-requisitos atendidos (borda tracejada). Clique para marcar ou desmarcar.`;
+    $("pbar").style.width=Math.min(100,h/27)+"%";
   }else if(sel){
-    const full=$("chain").checked, cl=closure(sel);
-    const nodes=full?cl.nodes:new Set(deps(sel)), edges=full?cl.edges:deps(sel).map(v=>[sel,v]);
-    const next=$("slot").checked?clashNext(sel):[];
-    Object.values(C).forEach(d=>d.el.classList.add(d.code===sel?"sel":nodes.has(d.code)?"dep":next.includes(d.code)?"slot":"faded"));
-    draw(edges.map(([u,v])=>[u,v,true]).concat(next.map(v=>[sel,v,false])));
+    const ch=chain(sel,$("chain").checked);
+    const next=$("slot").checked?clashNext(sel).filter(k=>C[k].vis):[];
+    const hid=[...ch.pre,...ch.dep].filter(k=>enabled(k)&&!C[k].vis).length;
+    V.forEach(d=>d.el.classList.add(d.code===sel?"sel":(ch.pre.has(d.code)||ch.dep.has(d.code))?"dep":next.includes(d.code)?"slot":"faded"));
+    draw(ch.edges.filter(([u,v])=>C[u].vis&&C[v].vis).map(([u,v])=>[u,v,true]).concat(next.map(v=>[sel,v,false])));
     if(!deps(sel).length)popup(sel);
-    panel(sel);
+    panel(sel,hid);
   }else if(q){
-    Object.values(C).forEach(d=>{if(!norm(d.code+" "+fmt(d.code)+" "+d.name).includes(norm(q)))d.el.classList.add("faded")});
+    V.forEach(d=>{if(!norm(d.code+" "+fmt(d.code)+" "+d.name).includes(norm(q)))d.el.classList.add("faded")});
   }else if(area){
-    Object.values(C).forEach(d=>{if(d.area!==area)d.el.classList.add("faded")});
+    V.forEach(d=>{if(d.area!==area)d.el.classList.add("faded")});
   }
 }
 
-function chip(c){return C[c]?`<button class="chip" data-c="${c}" style="--bgc:${AREAS[C[c].area].bg};--fg:${AREAS[C[c].area].fg}">${fmt(c)} · ${C[c].name}</button>`:`<span class="chip static">${fmt(c)} · ${OPTN[c]}</span>`}
-function panel(c){
-  const d=C[c],p=$("panel"),pre=prereqs(c),dp=deps(c),clash=clashAll(c),off=OFFER[c];
-  const ind=[...closure(c).nodes].filter(x=>!dp.includes(x)).sort((a,b)=>C[a].col-C[b].col);
+function chip(c,click=true){const d=C[c],st=`--bgc:${AREAS[d.area].bg};--fg:${AREAS[d.area].fg}`;
+  return click?`<button class="chip" data-c="${c}" style="${st}">${fmt(c)} · ${d.name}</button>`:`<span class="chip static" style="${st}">${fmt(c)} · ${d.name}</span>`}
+function panel(c,hid){
+  const d=C[c],p=$("panel"),pre=prereqs(c),all=depsAll(c),dpO=all.filter(k=>!C[k].opt),dpP=all.filter(k=>C[k].opt),clash=clashAll(c),off=OFFER[c];
+  const direct=new Set(all),srt=(a,b)=>C[a].col-C[b].col||C[a].row-C[b].row;
+  const ind=[...closure(c).nodes].filter(x=>!direct.has(x)).sort(srt),indPre=[...ancestors(c).nodes].filter(x=>!pre.includes(x)).sort(srt);
   paint(p,d.area);p.hidden=false;
   p.innerHTML=`<button class="x" aria-label="Fechar">×</button><h2>${fmt(c)} — ${d.name}</h2>
-  <div class="meta">${d.col+1}º período · ${d.h} h · créditos ${d.cr} · ${AREAS[d.area].n}</div>
+  <div class="meta">${d.opt?"Optativa":ord(d.col)+" semestre"} · ${d.h} h · créditos ${d.cr} · ${AREAS[d.area].n}</div>
+  ${hid?`<div class="note">${hid} disciplina${hid>1?"s":""} da cadeia ${hid>1?"estão":"está"} em semestres ocultos.</div>`:""}
   <div class="hours"><h3>Horários 2027/1</h3>${off?`<table>${off.map(t=>`<tr class="${t[3].includes("CDP")?"mine":""}"><td><b>${t[0]}</b></td><td>${t[1].split(";").map(when).join(" · ")}</td><td>${t[2]}</td><td>${t[3].includes("CDP")?"turma de CDIA":"vagas: "+t[3]}</td></tr>`).join("")}</table>`:"Nenhuma turma listada para 2027/1."}
-  ${clash.map(k=>`<div class="clash">Choque de horário com <b>${fmt(k)}</b> (${C[k].col+1}º período): ${shared(c,k).map(when).join(" · ")}</div>`).join("")}</div>
+  ${clash.map(k=>`<div class="clash">Choque de horário com <b>${fmt(k)}</b> (${ord(C[k].col)} período): ${shared(c,k).map(when).join(" · ")}</div>`).join("")}</div>
   <div class="cols">
-   <div><h3>Pré-requisitos</h3>${pre.map(chip).join("")||""}<div>${REQTXT[c]?"Catálogo: "+REQTXT[c]:"Nenhum."}</div></div>
-   <div><h3>Libera (obrigatórias)</h3>${dp.map(chip).join("")||"Não possui disciplinas dependentes."}${ind.length?`<h3 style="margin-top:8px">Em seguida (indiretas)</h3>${ind.map(chip).join("")}`:""}</div>
-   <div><h3>Libera (optativas)</h3>${(OPT[c]||[]).map(chip).join("")||"Nenhuma."}</div>
+   <div><h3>Pré-requisitos</h3>${pre.map(k=>chip(k,enabled(k))).join("")||""}${indPre.length?`<h3 style="margin-top:8px">Antes deles (indiretos)</h3>${indPre.map(k=>chip(k,enabled(k))).join("")}`:""}<div>${REQTXT[c]?"Catálogo: "+REQTXT[c]:"Nenhum."}</div></div>
+   <div><h3>Libera (obrigatórias)</h3>${dpO.map(k=>chip(k)).join("")||"Não possui disciplinas dependentes."}${ind.length?`<h3 style="margin-top:8px">Em seguida (indiretas)</h3>${ind.map(k=>chip(k)).join("")}`:""}</div>
+   <div><h3>Libera (optativas)</h3>${dpP.map(k=>chip(k,showOpt)).join("")||"Nenhuma."}${dpP.length&&!showOpt?`<div style="margin-top:4px">Marque «Mostrar optativas» para vê-las no fluxograma.</div>`:""}</div>
   </div>`;
   p.querySelector(".x").onclick=()=>select(null);
   p.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{select(b.dataset.c);C[b.dataset.c].el.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})});
@@ -363,12 +453,14 @@ function resize(){
 $("mView").onclick=()=>setMode("view");$("mProg").onclick=()=>setMode("prog");
 $("q").oninput=()=>{if(mode==="prog")setMode("view");const v=$("q").value;sel=null;area=null;$("q").value=v;render()};
 $("chain").onchange=$("slot").onchange=render;$("fit").onchange=resize;
+$("opt").onchange=()=>{showOpt=$("opt").checked;if(!showOpt&&sel&&C[sel].opt)sel=null;place();resize();render()};
+$("showall").onclick=()=>{hiddenSem.clear();place();resize();render()};
 $("clear").onclick=()=>{$("q").value="";area=null;[...$("legend").children].forEach(x=>x.setAttribute("aria-pressed","false"));select(null)};
 $("reset").onclick=()=>{if(confirm("Apagar todas as marcações de progresso?")){done.clear();save();render()}};
 board.onclick=()=>{if(sel)select(null)};
 addEventListener("keydown",e=>{if(e.key==="Escape")$("clear").click()});
 addEventListener("resize",resize);
-resize();render();
+place();resize();render();
 </script>
 </body>
 </html>
